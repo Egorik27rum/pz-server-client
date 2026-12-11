@@ -40,7 +40,7 @@ class FileMenu:
             self.add(menu, "Создать файл…", lambda: self.create(directory=False))
             self.add(menu, "Создать папку…", lambda: self.create(directory=True))
         menu.addSeparator()
-        self.add(menu, "Копировать имя", lambda: self.copy_text(posixpath.basename(self.path) or "mc-server"),
+        self.add(menu, "Копировать имя", lambda: self.copy_text(posixpath.basename(self.path) or "Zomboid/Server"),
                  remote=False)
         self.add(menu, "Копировать путь", lambda: self.copy_text(self.server_path()), remote=False)
         self.add(menu, "Свойства…", self.properties)
@@ -56,7 +56,7 @@ class FileMenu:
         return bool(self.files and self.workspace.files is self.files and self.workspace.job is None)
 
     def server_path(self):
-        return "~/mc-server/" + self.path if self.path else "~/mc-server"
+        return "~/Zomboid/Server/" + self.path if self.path else "~/Zomboid/Server"
 
     def ask(self, title, prompt, default):
         value, accepted = QInputDialog.getText(self.window, title, prompt, text=default)
@@ -107,7 +107,7 @@ class FileMenu:
             stem, suffix = posixpath.splitext(name)
             default = posixpath.join(folder, f"{stem} — копия{suffix}") if copy else self.path
             title = "Дублировать файл" if copy else "Переместить файл"
-            target = self.ask(title, "Новый путь от корня mc-server, включая имя файла", default)
+            target = self.ask(title, "Новый путь от корня Zomboid/Server, включая имя файла", default)
         if not target or target == self.path:
             return
         if operation == "duplicate":
@@ -168,7 +168,7 @@ class FileMenu:
             return len(clipboard.urls()) == 1
         copied = self.window.copied_remote_file
         return bool(copied and copied[0] is self.files and QApplication.clipboard().text() ==
-                    "~/mc-server/" + copied[1])
+                    "~/Zomboid/Server/" + copied[1])
 
     def paste_file(self):
         if not self.can_paste():

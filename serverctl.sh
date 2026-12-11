@@ -2,10 +2,10 @@
 set -euo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-socket=mc-server-client
-session=mc-server
+socket="pz-server-client-$(printf '%s' "$PWD" | cksum | cut -d ' ' -f 1)"
+session=pz-server
 target="=$session"
-stop_timeout=${MC_STOP_TIMEOUT:-120}
+stop_timeout=${PZ_STOP_TIMEOUT:-120}
 
 tm() { tmux -L "$socket" -f /dev/null "$@"; }
 running() { tm has-session -t "$target" 2>/dev/null; }
@@ -30,16 +30,19 @@ start() {
     fi
     if unmanaged; then fail 'Java is already running outside the managed tmux session'; fi
     [[ -r start.sh ]] || fail 'start.sh is missing or unreadable'
+    if command -v termux-wake-lock >/dev/null; then
+        termux-wake-lock || fail 'Could not acquire the Termux wake lock'
+    fi
     # Multiple command arguments tell tmux to execute directly, without a login shell.
-    tm new-session -d -s "$session" -c "$PWD" "$(command -v bash)" ./start.sh nogui 9>&-
+    tm new-session -d -s "$session" -c "$PWD" "$(command -v bash)" ./start.sh 9>&-
     echo 'launch requested'
 }
 
 send() {
     # Give tmux command text as data. A trailing semicolon in a command
     # argument would otherwise be parsed as a tmux command separator.
-    printf '%s' "$1" | tm load-buffer -b mc-command -
-    tm paste-buffer -d -b mc-command -t "$target:" \; send-keys -t "$target:" Enter
+    printf '%s' "$1" | tm load-buffer -b pz-command -
+    tm paste-buffer -d -b pz-command -t "$target:" \; send-keys -t "$target:" Enter
 }
 
 stop() {
@@ -48,8 +51,8 @@ stop() {
         echo 'already stopped'
         return
     fi
-    [[ $stop_timeout =~ ^[1-9][0-9]{0,4}$ ]] || fail 'Invalid MC_STOP_TIMEOUT'
-    send stop
+    [[ $stop_timeout =~ ^[1-9][0-9]{0,4}$ ]] || fail 'Invalid PZ_STOP_TIMEOUT'
+    send quit
     local second
     for ((second = 0; second < stop_timeout; second++)); do
         if ! running && ! unmanaged; then
@@ -67,7 +70,7 @@ stop() {
 
 follow_logs() (
     command -v tail >/dev/null || fail 'tail is missing from PATH'
-    tail -n 100 -F -- logs/latest.log &
+    tail -n 100 -F -- "$HOME/Zomboid/server-console.txt" &
     tail_pid=$!
     # SSH stdin stays open for the life of the log subscription.
     trap 'kill "$tail_pid" 2>/dev/null || true; wait "$tail_pid" 2>/dev/null || true' EXIT
@@ -75,75 +78,9 @@ follow_logs() (
     while IFS= read -r _; do :; done
 )
 
-catalog() {
-    local log=logs/latest.log file_id size current_id line stream reader
-    local page=1 next total=0 complete=0 bytes=0
-    local header='NeoEssentials Help \(Page ([0-9]{1,3})/([0-9]{1,3})\)'
-    local footer='Use /help ([0-9]{1,3}) for the next page, or /help <command> for details\.$'
-    running || fail 'Managed server is stopped'
-    read -r file_id size < <(stat -Lc '%d:%i %s' -- "$log" 2>/dev/null) ||
-        fail 'Minecraft log is not ready'
-    send help
-    # Follow the same snapshot between pages so fast replies are never lost.
-    exec {stream}< <(exec timeout 22s tail -c "+$((size + 1))" -f -s 0.1 -- "$log" 2>/dev/null 9>&-)
-    reader=$!
-    while IFS= read -r -t 4 -u "$stream" line; do
-        bytes=$((bytes + ${#line} + 1))
-        (( bytes <= 262144 )) || break
-        printf '%s\n' "$line"
-        [[ $line == *'[Server thread/INFO]'* ]] || continue
-        if [[ $line =~ $header && ${BASH_REMATCH[1]} == "$page" ]]; then
-            total=$((10#${BASH_REMATCH[2]}))
-        elif (( total > 0 )) && [[ $line =~ $footer ]]; then
-            if (( page == total )); then
-                complete=1
-                break
-            fi
-            next=$((10#${BASH_REMATCH[1]}))
-            if (( next == page + 1 )); then
-                page=$next
-                total=0
-                send "help $page"
-            fi
-        fi
-    done
-    exec {stream}<&-
-    kill "$reader" 2>/dev/null || true
-    wait "$reader" 2>/dev/null || true
-    if (( (total > 0 || page > 1) && ! complete )); then
-        fail 'Minecraft help pagination was interrupted; try again'
-    fi
-    current_id=$(stat -Lc '%d:%i' -- "$log" 2>/dev/null) || fail 'Minecraft log is not ready'
-    [[ $file_id == "$current_id" ]] || fail 'Minecraft log rotated during help; try again'
-}
-
-suggest() {
-    local id prefix response attempt
-    read -r id prefix || fail 'Expected a completion request'
-    [[ $id =~ ^[a-f0-9]{32}$ && $prefix =~ ^[A-Za-z0-9_-]+$ && ${#prefix} -le 8192 ]] ||
-        fail 'Invalid completion request'
-    [[ -f mods/mcclient-completion.jar ]] || fail 'Completion mod is not installed'
-    running || fail 'Managed server is stopped'
-    mkdir -p -m 700 -- .mcclient-suggestions
-    response=".mcclient-suggestions/$id"
-    touch -- "$response.request"
-    trap "rm -f -- $response.request $response $response.tmp" EXIT
-    send "mcclient_complete $id $prefix"
-    # Release the console lock while Brigadier computes suggestions.
-    exec 9>&-
-    for ((attempt = 0; attempt < 40; attempt++)); do
-        if [[ -f $response ]]; then
-            cat -- "$response"
-            return
-        fi
-        sleep 0.1
-    done
-    fail 'No response from the completion mod'
-}
-
-[[ $# == 1 ]] || fail 'Usage: serverctl.sh status|logs|logs-live|catalog|suggest|start|stop|restart|command'
+[[ $# == 1 ]] || fail 'Usage: serverctl.sh status|logs|logs-live|start|stop|restart|command'
 case "$1" in
-    status|start|stop|restart|command|catalog|suggest)
+    status|start|stop|restart|command)
         command -v tmux >/dev/null || fail 'tmux is missing from PATH'
         ;;
 esac
@@ -155,13 +92,13 @@ case "$1" in
         fi
         ;;
     logs)
-        # Follow the name so reconnects and Minecraft log rotation work.
-        exec tail -n 100 -F -- logs/latest.log
+        # Follow the name so reconnects and PZ log rotation work.
+        exec tail -n 100 -F -- "$HOME/Zomboid/server-console.txt"
         ;;
     logs-live)
         follow_logs
         ;;
-    start|stop|restart|command|catalog|suggest)
+    start|stop|restart|command)
         if [[ $1 == command ]]; then
             IFS= read -r command || fail 'Expected one command line on stdin'
             [[ -n ${command//[[:space:]]/} && ! $command =~ [[:cntrl:]] ]] ||
@@ -175,8 +112,6 @@ case "$1" in
             start) start ;;
             stop) stop ;;
             restart) stop && start ;;
-            catalog) catalog ;;
-            suggest) suggest ;;
             command)
                 running || fail 'Managed server is stopped'
                 send "$command"

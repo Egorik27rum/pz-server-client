@@ -1,36 +1,34 @@
-"""Local data for the Figma previews. No files are read or written."""
+"""Offline samples for the Project Zomboid workspace."""
 
-PROPERTIES = """# Minecraft server properties
-
-motd=Vladivostok Survival
-server-port=25565
-max-players=12
-view-distance=8
-simulation-distance=6
-difficulty=normal
-gamemode=survival
-online-mode=true
-white-list=false
-enable-command-block=false
-spawn-protection=16
-level-name=world
-"""
-
-LOG = (
-    ("16:42:11", "SSH", "Подключено к серверу"),
-    ("16:42:12", "INFO", "Загружен мир «world»"),
-    ("16:42:12", "INFO", 'Done (3.821s)! For help, type "help"'),
-    ("16:43:09", "CMD", "> list"),
-    ("16:43:09", "INFO", "There are 2 of a max of 12 players online: Alex, Steve"),
-)
-
+DIRECTORIES = ()
 FILES = {
-    "server.properties": PROPERTIES,
-    "eula.txt": "eula=true\n",
-    "ops.json": "[]\n",
-    "whitelist.json": "[]\n",
-    "config/paper-global.yml": "# Paper global configuration\n_version: 29\n",
-    "logs/latest.log": "\n".join(f"{time}  {level:4}  {line}" for time, level, line in LOG) + "\n",
+    "servertest.ini": """# Project Zomboid Build 42
+PublicName=Knox County
+DefaultPort=16261
+Public=false
+MaxPlayers=12
+Map=Muldraugh, KY
+Mods=
+WorkshopItems=
+""",
+    "servertest_SandboxVars.lua": """SandboxVars = {
+    VERSION = 6,
+    Zombies = 3,
+    DayLength = 3,
+    StartMonth = 7,
+    StartDay = 9,
 }
-
-DIRECTORIES = ("config", "logs", "plugins", "world")
+""",
+    "servertest_spawnregions.lua": """function SpawnRegions()
+    return {
+        { name = "Muldraugh, KY", file = "media/maps/Muldraugh, KY/spawnpoints.lua" },
+    }
+end
+""",
+}
+LOG = (
+    ("18:41:06", "SSH", "pz-termux · Termux ARM64"),
+    ("18:41:08", "INFO", "Project Zomboid Build 42 · NoSteam"),
+    ("18:41:12", "INFO", "Server started on UDP 16261"),
+    ("18:42:56", "INFO", "Players connected (2): Rose, Morgan"),
+)

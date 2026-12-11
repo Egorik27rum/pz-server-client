@@ -105,7 +105,7 @@ class FileWorkspace(QObject):
         tree = self.window.tree
         with QSignalBlocker(tree):
             tree.clear()
-            root = self.make_item(tree, getattr(self.files, "name", "mc-server"), "", True)
+            root = self.make_item(tree, getattr(self.files, "name", "Zomboid/Server"), "", True)
             self.fill_directory(root, entries)
             root.setExpanded(True)
         self.root_loaded = True

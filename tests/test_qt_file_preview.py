@@ -155,7 +155,7 @@ class FilePreviewTest(unittest.TestCase):
                 return "/home"
 
             def lstat(self, path):
-                mode = stat.S_IFDIR if path == "/home/mc-server" else stat.S_IFREG
+                mode = stat.S_IFDIR if path == "/home/Zomboid/Server" else stat.S_IFREG
                 return SimpleNamespace(st_mode=mode, st_size=len(data))
 
             def open(self, path, mode):

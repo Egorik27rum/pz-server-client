@@ -1,4 +1,4 @@
-"""Discover instruction-only Agent Skills for the Minecraft assistant."""
+"""Discover instruction-only Agent Skills for the Project Zomboid assistant."""
 
 from dataclasses import dataclass
 from itertools import islice

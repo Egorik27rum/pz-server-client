@@ -132,7 +132,7 @@ class AssistantTest(unittest.TestCase):
 
     def test_visibility_transitions(self):
         self.assertTrue(self.panel.isVisible())
-        self.window.open_file("server.properties", "motd=test")
+        self.window.open_file("servertest.ini", "motd=test")
         self.assertFalse(self.panel.isVisible())
         self.window.toggle_console()
         self.assertFalse(self.panel.isVisible())
@@ -146,7 +146,7 @@ class AssistantTest(unittest.TestCase):
         self.window.connection = Mock(session=session)
         self.addCleanup(setattr, self.window, "connection", None)
         self.panel.scope = self.panel.current_scope()
-        result = dict(action="command", argument="say test", text="")
+        result = dict(action="command", argument="servermsg test", text="")
         with patch.object(self.panel.executor, "submit") as dispatch:
             with patch.object(self.panel, "confirm_action", return_value=False) as confirm:
                 self.panel.apply_result(result, Event())

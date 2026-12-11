@@ -110,7 +110,7 @@ class MainWindow(QMainWindow):
         self.quick_commands = None
         self.quick_available = demo
         self._console_height = 220
-        self.setWindowTitle("Minecraft Server Client")
+        self.setWindowTitle("Project Zomboid Server Client")
         self.setWindowFlag(Qt.WindowType.FramelessWindowHint)
         self.setMinimumSize(720, 440)
         self.resize(1440, 860)
@@ -149,10 +149,7 @@ class MainWindow(QMainWindow):
             from .qt_files import FileWorkspace
 
             self.files = FileWorkspace(self)
-            if profile and profile.mode == "local":
-                from .qt_local import LocalConnection
-                self.connection = LocalConnection(self, profile)
-            elif host:
+            if host:
                 self.connection = Connection(self, host, profile=profile)
             else:
                 self.connection_button.hide()
@@ -224,7 +221,7 @@ class MainWindow(QMainWindow):
         row.setContentsMargins(12, 0, 8, 0)
         row.setSpacing(8)
         widget.setFixedHeight(36)
-        row.addWidget(label("Minecraft Server Client", name="title"))
+        row.addWidget(label("Project Zomboid Server Client", name="title"))
         row.addStretch()
         self.ssh_status = label("")
         row.addWidget(self.ssh_status)
@@ -324,7 +321,7 @@ class MainWindow(QMainWindow):
         self.server_buttons = {}
         for action, title in (
             ("stop", "Остановить"), ("start", "Запустить"),
-            ("restart", "Перезапустить"), ("players", "Игроки"),
+            ("restart", "Перезапустить"), ("players", "Игроки"), ("save", "Сохранить мир"),
         ):
             control = button(title, flat=True)
             self.server_buttons[action] = control
@@ -443,7 +440,7 @@ class MainWindow(QMainWindow):
     def make_status_bar(self):
         widget, row = panel("statusBar", QHBoxLayout, (12, 0, 12, 0), 13)
         widget.setFixedHeight(30)
-        row.addWidget(label("mc-server", muted=True))
+        row.addWidget(label("Zomboid/Server", muted=True))
         self.filename_status = label("", muted=True)
         row.addWidget(self.filename_status)
         row.addStretch()
@@ -538,14 +535,14 @@ class MainWindow(QMainWindow):
             self.write_log_parts(((f"{stamp}  ", "#829ab7"),
                                   (f"{level:7}", "#55e5ca" if level == "SSH" else "#6ccaff"),
                                   (message + "\n", "#a4b7cf")))
-        self.open_file("server.properties", FILES["server.properties"].rstrip("\n"))
-        self.open_file("config/paper-global.yml", FILES["config/paper-global.yml"].rstrip("\n"))
+        self.open_file("servertest.ini", FILES["servertest.ini"].rstrip("\n"))
+        self.open_file("servertest_SandboxVars.lua", FILES["servertest_SandboxVars.lua"].rstrip("\n"))
         self.tabs.setCurrentIndex(0)
         editor = self.tabs.widget(0).editor
         if self.conflict:
             cursor = QTextCursor(editor.document().findBlockByNumber(4))
             cursor.select(QTextCursor.SelectionType.LineUnderCursor)
-            cursor.insertText("max-players=16")
+            cursor.insertText("MaxPlayers=16")
             editor.setTextCursor(cursor)
         else:
             editor.setTextCursor(QTextCursor(editor.document().findBlockByNumber(2)))
@@ -554,11 +551,12 @@ class MainWindow(QMainWindow):
         self.server_buttons["start"].setEnabled(False)
         self.server_buttons["stop"].setEnabled(False)
         self.server_buttons["restart"].setEnabled(False)
-        self.server_buttons["players"].clicked.connect(lambda: self.demo_command("list"))
+        self.server_buttons["players"].clicked.connect(lambda: self.demo_command("players"))
+        self.server_buttons["save"].clicked.connect(lambda: self.demo_command("save"))
 
     def populate_tree(self):
         self.tree.clear()
-        root = QTreeWidgetItem(self.tree, ["mc-server"])
+        root = QTreeWidgetItem(self.tree, ["Zomboid/Server"])
         for path in FILES:
             if "/" not in path:
                 self.add_file_item(root, path)
@@ -618,10 +616,10 @@ class MainWindow(QMainWindow):
         page.host = host
         page.conflict = None
         page.resolve_button = None
-        column.addWidget(label("mc-server  ›  " + path.replace("/", "  ›  "), muted=True))
+        column.addWidget(label("Zomboid/Server  ›  " + path.replace("/", "  ›  "), muted=True))
         column.itemAt(0).widget().setContentsMargins(14, 0, 0, 0)
         column.itemAt(0).widget().setFixedHeight(32)
-        if host is not None or (self.conflict and path == "server.properties"):
+        if host is not None or (self.conflict and path == "servertest.ini"):
             banner, row = panel("conflictBar", QHBoxLayout, (14, 0, 10, 0))
             row.addWidget(label("Файл изменился на сервере. Твои правки остаются в редакторе.",
                                 name="conflict"), 1)
@@ -733,7 +731,7 @@ class MainWindow(QMainWindow):
         if not command:
             return
         self.write_log_parts(((f"ДЕМО    > {command}\n", "#6ccaff"),))
-        if command == "list":
+        if command == "players":
             self.write_log_parts(((LOG[-1][-1] + "\n", "#a4b7cf"),))
         self.command.remember(command)
         if from_input:

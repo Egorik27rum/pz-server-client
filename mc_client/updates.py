@@ -12,10 +12,10 @@ from urllib.request import Request, urlopen
 
 from .host_tools import host_command
 
-REPOSITORY = "Egorik27rum/mc-server-client"
-FLATPAK = "MinecraftServerClient-x86_64.flatpak"
-APPIMAGE = "MinecraftServerClient-x86_64.AppImage"
-ASSET = "MinecraftServerClient-Setup-x64.exe"
+REPOSITORY = "Egorik27rum/pz-server-client"
+FLATPAK = "ProjectZomboidServerClient-x86_64.flatpak"
+APPIMAGE = "ProjectZomboidServerClient-x86_64.AppImage"
+ASSET = "ProjectZomboidServerClient-Setup-x64.exe"
 API = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 
 
@@ -32,7 +32,7 @@ def installed_client():
     import winreg
 
     try:
-        key = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\MinecraftServerClientQt_is1"
+        key = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\ProjectZomboidServerClientQt_is1"
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as entry:
             directory = Path(winreg.QueryValueEx(entry, "Inno Setup: App Path")[0]).resolve()
             version = winreg.QueryValueEx(entry, "DisplayVersion")[0]
@@ -59,8 +59,8 @@ def latest_release(current, asset_name=ASSET):
 
 
 def clear_downloads():
-    directory = Path(tempfile.gettempdir()) / "MinecraftServerClientUpdates"
-    for path in directory.glob("MinecraftServerClient-Update-*.exe"):
+    directory = Path(tempfile.gettempdir()) / "ProjectZomboidServerClientUpdates"
+    for path in directory.glob("ProjectZomboidServerClient-Update-*.exe"):
         try:
             path.unlink()
         except OSError:
@@ -78,7 +78,7 @@ def linux_version():
 
 def install_flatpak_update(url, expected, size):
     cache = Path(os.environ["XDG_CACHE_HOME"])
-    with tempfile.TemporaryDirectory(prefix="minecraft-client-update-", dir=cache) as directory:
+    with tempfile.TemporaryDirectory(prefix="pz-client-update-", dir=cache) as directory:
         bundle = download_setup(url, expected, size, directory=Path(directory), suffix=".flatpak")
         result = subprocess.run(
             host_command("flatpak", "install", "--user", "--or-update", "--noninteractive", "--bundle", str(bundle)),
@@ -100,12 +100,12 @@ def replace_appimage(path, url, expected, size):
 def download_setup(url, expected, size, *, directory=None, suffix=".exe"):
     digest = hashlib.sha256()
     if directory is None:
-        directory = Path(tempfile.gettempdir()) / "MinecraftServerClientUpdates"
+        directory = Path(tempfile.gettempdir()) / "ProjectZomboidServerClientUpdates"
         directory.mkdir(exist_ok=True)
     path = None
     try:
         with urlopen(url, timeout=30) as source, tempfile.NamedTemporaryFile(
-                prefix="MinecraftServerClient-Update-", suffix=suffix, dir=directory, delete=False) as target:
+                prefix="ProjectZomboidServerClient-Update-", suffix=suffix, dir=directory, delete=False) as target:
             path = Path(target.name)
             remaining = size
             while chunk := source.read(128 * 1024):

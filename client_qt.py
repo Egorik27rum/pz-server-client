@@ -1,4 +1,4 @@
-"""Qt Widgets client for a Minecraft server managed over OpenSSH."""
+"""Qt Widgets client for a Project Zomboid server managed over OpenSSH."""
 
 import argparse
 import sys
@@ -20,7 +20,7 @@ def main():
     if sys.platform == "win32":
         from ctypes import windll
 
-        windll.shell32.SetCurrentProcessExplicitAppUserModelID("Egorik27rum.MinecraftServerClient")
+        windll.shell32.SetCurrentProcessExplicitAppUserModelID("Egorik27rum.ProjectZomboidServerClient")
 
     from PySide6.QtGui import QIcon
     from PySide6.QtWidgets import QApplication

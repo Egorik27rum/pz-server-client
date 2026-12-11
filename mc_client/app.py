@@ -124,7 +124,7 @@ class App:
         )
 
     def _layout(self):
-        self.root.title("Minecraft Server Client")
+        self.root.title("Project Zomboid Server Client")
         self.root.geometry("1020x665")
         self.root.minsize(720, 440)
         self.root.configure(background=APP_BG)
@@ -138,7 +138,7 @@ class App:
 
         header = ttk.Frame(panel)
         header.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 14))
-        ttk.Label(header, text="Minecraft Server Client", style="Title.TLabel").pack(side="left")
+        ttk.Label(header, text="Project Zomboid Server Client", style="Title.TLabel").pack(side="left")
         self.ssh_badge = ttk.Label(header, textvariable=self.ssh_status, padding=(11, 6), background=PANEL_BG)
         self.ssh_badge.pack(side="right")
         self.set_ssh_status("connecting")
@@ -379,7 +379,7 @@ class App:
                 return
         if action in ("stop", "restart"):
             prompt = "Остановить сервер?" if action == "stop" else "Перезапустить сервер?"
-            if not messagebox.askyesno("Minecraft Server Client", prompt, parent=self.root):
+            if not messagebox.askyesno("Project Zomboid Server Client", prompt, parent=self.root):
                 return
             if button.instate(["disabled"]):
                 return

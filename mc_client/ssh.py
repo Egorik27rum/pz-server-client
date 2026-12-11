@@ -28,7 +28,7 @@ def validate_host(host):
 def ssh_args(host, action):
     if action not in ACTIONS:
         raise ValueError("Неизвестное действие.")
-    return ssh_options(host) + [host, 'bash "$HOME/mc-server/serverctl.sh" ' + action]
+    return ssh_options(host) + [host, 'bash "$HOME/pz-server/serverctl.sh" ' + action]
 
 
 def ssh_options(host):
@@ -76,6 +76,8 @@ class SshSession:
         if self.directory is not None:
             script = shlex.quote(self.directory.rstrip("/") + "/serverctl.sh")
             args = self.options() + [self.host, f"bash {script} {action}"]
+        elif self.port is not None or self.identity:
+            args = self.options() + args[-2:]
         with self.open_process(args, stdin=stdin, stderr=stderr) as child:
             yield child
 
@@ -102,7 +104,7 @@ class SshSession:
             if not command or not command.strip() or any(
                 ord(char) < 32 or ord(char) == 127 for char in command
             ):
-                raise ValueError("Введите одну непустую команду Minecraft.")
+                raise ValueError("Введите одну непустую команду Project Zomboid.")
             # Binary stdin preserves a single LF with native Windows OpenSSH.
             data = (command + "\n").encode("utf-8")
         stdin = subprocess.PIPE if data is not None else subprocess.DEVNULL

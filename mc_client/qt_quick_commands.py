@@ -42,7 +42,7 @@ class QuickCommands(QDialog):
         self.buttons.append(button)
 
     def add_command(self):
-        value, accepted = QInputDialog.getText(self, "Сохранить команду", "Команда Minecraft")
+        value, accepted = QInputDialog.getText(self, "Сохранить команду", "Команда Project Zomboid")
         command = value.strip().removeprefix("/").strip()
         if not accepted or not command or command in self.commands:
             return

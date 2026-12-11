@@ -9,14 +9,14 @@ from tempfile import NamedTemporaryFile
 def settings_path():
     base = os.getenv("LOCALAPPDATA") or os.getenv("XDG_CONFIG_HOME")
     directory = Path(base) if base else Path.home() / ".config"
-    return directory / "MinecraftServerClient" / "host.txt"
+    return directory / "ProjectZomboidServerClient" / "host.txt"
 
 
 def load_host():
     try:
-        return settings_path().read_text(encoding="utf-8").strip() or "mc-termux"
+        return settings_path().read_text(encoding="utf-8").strip() or "pz-termux"
     except (OSError, UnicodeError):
-        return "mc-termux"
+        return "pz-termux"
 
 
 def save_host(host):

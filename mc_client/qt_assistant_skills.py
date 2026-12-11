@@ -1,4 +1,4 @@
-"""Manage the instructions Minecraft Server Client sends with assistant prompts."""
+"""Manage the instructions Project Zomboid Server Client sends with assistant prompts."""
 
 import json
 from pathlib import Path

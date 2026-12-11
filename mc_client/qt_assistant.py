@@ -35,7 +35,7 @@ class Assistant(QWidget):
         self.setObjectName("assistantPanel")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.window = window
-        self.settings = QSettings("Minecraft Server Client", "Assistant")
+        self.settings = QSettings("Project Zomboid Server Client", "Assistant")
         self.key = ""
         self.skills = SkillSelection(self.settings)
         self.download_path = None
@@ -88,7 +88,7 @@ class Assistant(QWidget):
         group = QVBoxLayout(composer)
         group.setContentsMargins(10, 7, 10, 8)
         group.setSpacing(3)
-        self.message = AssistantInput(placeholderText="Сообщение ассистенту Minecraft")
+        self.message = AssistantInput(placeholderText="Сообщение ассистенту Project Zomboid")
         self.message.setObjectName("assistantInput")
         self.message.setFixedHeight(45)
         self.message.setTabChangesFocus(True)
@@ -124,7 +124,7 @@ class Assistant(QWidget):
         if output == "command sent":
             return "command sent"
         if output in statuses:
-            return f"Состояние Minecraft · {output}"
+            return f"Состояние Project Zomboid · {output}"
         safe = []
         for line in output.splitlines():
             if re.fullmatch(r"(?:online-mode|pvp|white-list|enable-command-block)=(?:true|false)", line):
@@ -474,8 +474,8 @@ class Assistant(QWidget):
                 self.post("tool", "Укажите точную ссылку для скачивания в сообщении.")
             return
         connection, session, files = scope
-        labels = {"status": "Состояние сервера", "logs": "Журнал Minecraft", "read": "Чтение файла",
-                  "list": "Список файлов", "save": "Сохранение файла", "command": f"/{argument.split(' ', 1)[0]}" if action == "command" else "Команда Minecraft",
+        labels = {"status": "Состояние сервера", "logs": "Журнал Project Zomboid", "read": "Чтение файла",
+                  "list": "Список файлов", "save": "Сохранение файла", "command": f"/{argument.split(' ', 1)[0]}" if action == "command" else "Команда Project Zomboid",
                   "start": "Запуск сервера", "stop": "Остановка сервера", "restart": "Перезапуск сервера"}
         if action == "logs" and (session is not None or files is not None):
             self.start_operation(labels[action], "console")
@@ -510,8 +510,8 @@ class Assistant(QWidget):
                     self.activity.summary("Действие недоступно в текущем состоянии сервера.")
                     self.post("tool", "Действие недоступно в текущем состоянии сервера.")
         else:
-            self.activity.summary("Профиль Minecraft не подключён.")
-            self.post("tool", "Подключите профиль Minecraft.")
+            self.activity.summary("Профиль Project Zomboid не подключён.")
+            self.post("tool", "Подключите профиль Project Zomboid.")
 
     def confirm_action(self, action, argument, content):
         dialog = QMessageBox(self)

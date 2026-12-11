@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-app_id=io.github.Egorik27rum.MinecraftServerClient
+app_id=io.github.Egorik27rum.ProjectZomboidServerClient
 runtime_repo=https://dl.flathub.org/repo/flathub.flatpakrepo
 mkdir -p AppDir/usr flatpak-app/files/bin flatpak-app/export/share/applications \
   flatpak-app/export/share/icons/hicolor/128x128/apps
@@ -9,8 +9,8 @@ mkdir -p AppDir/usr flatpak-app/files/bin flatpak-app/export/share/applications 
 cat > "$app_id.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Minecraft Server Client
-Exec=MinecraftServerClientQt
+Name=Project Zomboid Server Client
+Exec=ProjectZomboidServerClientQt
 Icon=$app_id
 Categories=Game;
 Terminal=false
@@ -20,15 +20,15 @@ cp "$app_id.png" AppDir/
 cp -a package/client AppDir/usr/client
 cat > AppDir/AppRun <<'APP'
 #!/bin/sh
-exec "$(dirname "$0")/usr/client/MinecraftServerClientQt" "$@"
+exec "$(dirname "$0")/usr/client/ProjectZomboidServerClientQt" "$@"
 APP
 chmod +x AppDir/AppRun
 curl -fsSL --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o appimagetool
 chmod +x appimagetool
-ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool AppDir MinecraftServerClient-x86_64.AppImage
+ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool AppDir ProjectZomboidServerClient-x86_64.AppImage
 
 cp -a package/client flatpak-app/files/client
-ln -s ../client/MinecraftServerClientQt flatpak-app/files/bin/MinecraftServerClientQt
+ln -s ../client/ProjectZomboidServerClientQt flatpak-app/files/bin/ProjectZomboidServerClientQt
 cp "$app_id.desktop" flatpak-app/export/share/applications/
 cp "$app_id.png" flatpak-app/export/share/icons/hicolor/128x128/apps/
 cat > flatpak-app/metadata <<METADATA
@@ -36,7 +36,7 @@ cat > flatpak-app/metadata <<METADATA
 name=$app_id
 runtime=org.freedesktop.Platform/x86_64/25.08
 sdk=org.freedesktop.Sdk/x86_64/25.08
-command=MinecraftServerClientQt
+command=ProjectZomboidServerClientQt
 
 [Context]
 shared=network;ipc;
@@ -48,4 +48,4 @@ filesystems=host;
 org.freedesktop.Flatpak=talk
 METADATA
 flatpak build-export flatpak-repo flatpak-app stable
-flatpak build-bundle --runtime-repo="$runtime_repo" flatpak-repo MinecraftServerClient-x86_64.flatpak "$app_id" stable
+flatpak build-bundle --runtime-repo="$runtime_repo" flatpak-repo ProjectZomboidServerClient-x86_64.flatpak "$app_id" stable

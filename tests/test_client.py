@@ -22,7 +22,7 @@ class ClientTest(unittest.TestCase):
     def test_remote_command_is_constant(self):
         self.assertEqual(
             ssh_args("mc-termux", "command")[-2:],
-            ["mc-termux", 'bash "$HOME/mc-server/serverctl.sh" command'],
+            ["mc-termux", 'bash "$HOME/pz-server/serverctl.sh" command'],
         )
 
     def test_closed_session_cannot_launch_ssh(self):

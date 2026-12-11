@@ -365,7 +365,7 @@ class ServerFiles:
             raise ValueError("Недопустимый путь к файлу сервера.")
         if not directory and not parts:
             raise ValueError("Выберите файл сервера.")
-        remote = getattr(self.session, "directory", None) or posixpath.join(sftp.normalize("."), "mc-server")
+        remote = posixpath.join(sftp.normalize("."), "Zomboid", "Server")
         parents = parts if directory else parts[:-1]
         for part in ["", *parents]:
             remote = posixpath.join(remote, part) if part else remote

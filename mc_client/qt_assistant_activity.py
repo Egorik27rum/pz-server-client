@@ -15,7 +15,7 @@ TYPES = {
     "request": ("Провайдер", "#829ab7"),
     "web": ("HTTPS", "#6ccaff"),
     "file": ("Файл", "#55e5ca"),
-    "console": ("Minecraft", "#e9c98e"),
+    "console": ("Project Zomboid", "#e9c98e"),
 }
 
 
@@ -127,7 +127,7 @@ class AssistantActivity(QWidget):
                 "request": "Получен ответ",
                 "web": "Прочитана страница",
                 "file": "Выполнена операция с файлом",
-                "console": "Выполнена операция Minecraft",
+                "console": "Выполнена операция Project Zomboid",
             }[category]
             if name.startswith("/"):
                 headline = f"Отправлена команда {name}"

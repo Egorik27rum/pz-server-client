@@ -99,7 +99,7 @@ def fetch(url, limit, cancel):
         watchdog.start()
         try:
             connection.request("GET", resource, headers={"Accept-Encoding": "identity",
-                                                         "User-Agent": "MinecraftServerClient"})
+                                                         "User-Agent": "ProjectZomboidServerClient"})
             with connection.getresponse() as response:
                 if response.status in {301, 302, 303, 307, 308}:
                     location = response.headers.get("Location")

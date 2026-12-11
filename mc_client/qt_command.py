@@ -1,4 +1,4 @@
-"""Minecraft-style command suggestions and history for the Qt console."""
+"""Project Zomboid-style command suggestions and history for the Qt console."""
 
 from PySide6.QtCore import QEvent, QPoint, QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPainter, QSyntaxHighlighter
@@ -10,29 +10,13 @@ from .completion import command_colors, suggestions
 
 COMMON_SYNTAX = {
     "help": ("/help",),
-    "list": ("/list [uuids]",),
-    "say": ("/say <message>",),
-    "time": ("/time set (day|noon|night|midnight)", "/time set <time>",
-             "/time add <time>", "/time query (daytime|gametime|day)"),
-    "weather": ("/weather (clear|rain|thunder) [<duration>]",),
-    "gamemode": ("/gamemode (survival|creative|adventure|spectator) [<target>]",),
-    "difficulty": ("/difficulty (peaceful|easy|normal|hard)",),
-    "give": ("/give <target> <item> [<count>]",),
-    "tp": ("/tp <target> <destination>",),
-    "whitelist": ("/whitelist (on|off|list|add|remove|reload)",),
-    "save-all": ("/save-all [flush]",),
-    "stop": ("/stop",),
-    "effect": ("/effect (clear|give) <target>",),
-    "execute": ("/execute run <command>", "/execute (as|at) <target>",
-                "/execute (if|unless) (biome|block|blocks|data|dimension|entity|function|items|loaded|predicate|score)",
-                "/execute (if|unless) entity <target>"),
-    "fill": ("/fill <from> <to> <block>",),
-    "gamerule": ("/gamerule <rule> [<value>]",),
-    "kill": ("/kill [<target>]",),
-    "locate": ("/locate (biome|poi|structure) <id>",),
-    "setblock": ("/setblock <pos> <block>",),
-    "summon": ("/summon <entity_type> [<pos>]",),
-    "teleport": ("/teleport <target> <destination>",),
+    "players": ("/players",),
+    "save": ("/save",),
+    "quit": ("/quit",),
+    "servermsg": ('/servermsg "<message>"',),
+    "showoptions": ("/showoptions",),
+    "reloadoptions": ("/reloadoptions",),
+    "kickuser": ('/kickuser "<username>"',),
 }
 COMMON_COMMANDS = tuple(Command(name, syntax) for name, syntax in COMMON_SYNTAX.items())
 

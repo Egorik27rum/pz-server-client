@@ -3,10 +3,10 @@
 #endif
 
 [Setup]
-AppId=MinecraftServerClientQt
-AppName=Minecraft Server Client
+AppId=ProjectZomboidServerClientQt
+AppName=Project Zomboid Server Client
 AppVersion={#AppVersion}
-DefaultDirName={localappdata}\Programs\Minecraft Server Client
+DefaultDirName={localappdata}\Programs\Project Zomboid Server Client
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 MinVersion=10.0.17763
@@ -15,9 +15,9 @@ DisableDirPage=yes
 SetupIconFile=..\mc_client\assets\app.ico
 CloseApplications=yes
 RestartApplications=no
-UninstallDisplayIcon={app}\MinecraftServerClientQt.exe
+UninstallDisplayIcon={app}\ProjectZomboidServerClientQt.exe
 OutputDir=..\dist
-OutputBaseFilename=MinecraftServerClient-Setup-x64
+OutputBaseFilename=ProjectZomboidServerClient-Setup-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern dark includetitlebar
@@ -33,21 +33,19 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Files]
-Source: "..\dist\MinecraftServerClientQt\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-
-[InstallDelete]
-Type: files; Name: "{autoprograms}\Minecraft Server Client (Demo).lnk"
+Source: "..\dist\ProjectZomboidServerClientQt\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Minecraft Server Client"; Filename: "{app}\MinecraftServerClientQt.exe"; WorkingDir: "{app}"
-Name: "{autoprograms}\Minecraft Server Client Setup"; Filename: "{app}\MinecraftServerClientQt.exe"; Parameters: "--setup"
-Name: "{autodesktop}\Minecraft Server Client"; Filename: "{app}\MinecraftServerClientQt.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\Project Zomboid Server Client"; Filename: "{app}\ProjectZomboidServerClientQt.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\Project Zomboid Server Client (Demo)"; Filename: "{app}\ProjectZomboidServerClientQt.exe"; Parameters: "--demo"; WorkingDir: "{app}"
+Name: "{autoprograms}\Project Zomboid Server Client Setup"; Filename: "{app}\ProjectZomboidServerClientQt.exe"; Parameters: "--setup"
+Name: "{autodesktop}\Project Zomboid Server Client"; Filename: "{app}\ProjectZomboidServerClientQt.exe"; WorkingDir: "{app}"
 
 [Run]
-Filename: "{app}\MinecraftServerClientQt.exe"; Description: "{cm:LaunchProgram,Minecraft Server Client}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ProjectZomboidServerClientQt.exe"; Description: "{cm:LaunchProgram,Project Zomboid Server Client}"; Flags: nowait postinstall skipifsilent
 
 [Messages]
-english.WelcomeLabel1=Minecraft Server Client
-english.WelcomeLabel2=Install or update the client for managing a local or remote Minecraft server.%n%nYour saved server settings are kept.
-russian.WelcomeLabel1=Minecraft Server Client
-russian.WelcomeLabel2=Установка и обновление клиента для управления локальным или удалённым сервером Minecraft.%n%nНастройки сервера сохраняются.
+english.WelcomeLabel1=Project Zomboid Server Client
+english.WelcomeLabel2=Install or update the client for managing a remote Project Zomboid server.%n%nYour saved server settings are kept.
+russian.WelcomeLabel1=Project Zomboid Server Client
+russian.WelcomeLabel2=Установка и обновление клиента для управления удалённым сервером Project Zomboid.%n%nНастройки сервера сохраняются.

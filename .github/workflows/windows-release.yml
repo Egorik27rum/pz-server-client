@@ -2,7 +2,7 @@ name: Client installers
 
 on:
   push:
-    tags: ['v*', '1.4.2']
+    tags: ['v*', '!v0.1.0']
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
           }
           Expand-Archive $archive (Join-Path $env:RUNNER_TEMP 'openssh')
           $source = Join-Path $env:RUNNER_TEMP 'openssh/OpenSSH-Win64'
-          $target = New-Item -ItemType Directory 'dist/MinecraftServerClientQt/openssh'
+          $target = New-Item -ItemType Directory 'dist/ProjectZomboidServerClientQt/openssh'
           foreach ($file in @('ssh.exe', 'ssh-keygen.exe', 'ssh-sk-helper.exe',
                               'ssh-pkcs11-helper.exe', 'libcrypto.dll', 'LICENSE.txt', 'NOTICE.txt')) {
             Copy-Item (Join-Path $source $file) $target.FullName
@@ -59,15 +59,15 @@ jobs:
       - name: Verify installation and launch
         shell: pwsh
         run: |
-          $installDir = Join-Path $env:RUNNER_TEMP 'Installed Minecraft Server Client'
-          $setup = Start-Process ./dist/MinecraftServerClient-Setup-x64.exe `
+          $installDir = Join-Path $env:RUNNER_TEMP 'Installed Project Zomboid Server Client'
+          $setup = Start-Process ./dist/ProjectZomboidServerClient-Setup-x64.exe `
             -ArgumentList @(('/DIR="{0}"' -f $installDir), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
           if ($setup.ExitCode -ne 0) { throw "Setup exited with $($setup.ExitCode)" }
 
           & (Join-Path $installDir 'openssh/ssh.exe') -V
           if ($LASTEXITCODE -ne 0) { throw 'Bundled OpenSSH failed to run' }
 
-          $demo = Start-Process (Join-Path $installDir 'MinecraftServerClientQt.exe') `
+          $demo = Start-Process (Join-Path $installDir 'ProjectZomboidServerClientQt.exe') `
             -PassThru
           try {
             for ($attempt = 0; $attempt -lt 30; $attempt++) {
@@ -83,55 +83,10 @@ jobs:
           $uninstall = Start-Process (Join-Path $installDir 'unins000.exe') `
             -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
           if ($uninstall.ExitCode -ne 0) { throw "Uninstall exited with $($uninstall.ExitCode)" }
-      - name: Verify upgrade from 1.4.2
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: pwsh
-        run: |
-          function Run-Installer($path, $extra = @()) {
-            $arguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') + $extra
-            $process = Start-Process $path -WindowStyle Hidden -Wait -PassThru -ArgumentList $arguments
-            if ($process.ExitCode -ne 0) { throw "Setup exited with $($process.ExitCode)" }
-          }
-          $dir = Join-Path $env:RUNNER_TEMP 'Legacy Minecraft Server Client'
-          $previous = Join-Path $env:RUNNER_TEMP 'legacy-setup.exe'
-          gh release download 1.4.2 --repo "$env:GITHUB_REPOSITORY" --pattern 'MinecraftServerClient-Setup-x64.exe' --output $previous
-          if ($LASTEXITCODE -ne 0) { throw 'Previous Windows Setup download failed' }
-          Run-Installer $previous @(('/DIR="{0}"' -f $dir))
-          $settings = New-Item -ItemType Directory -Force "$env:LOCALAPPDATA/MinecraftServerClient"
-          Set-Content (Join-Path $settings 'host.txt') 'upgrade-test-host'
-          Set-Content (Join-Path $settings 'quick-commands.json') '["list"]'
-          $profile = '{"mode":"remote","directory":"/srv/minecraft","game":"play.example.net","host":"admin@server.example.net","port":2222}'
-          Set-Content (Join-Path $settings 'server.json') $profile
-          $expectedVersion = if ($env:GITHUB_REF_TYPE -eq 'tag') {
-            $env:GITHUB_REF_NAME.TrimStart('v')
-          } else {
-            '0.0.0'
-          }
-          Run-Installer ./dist/MinecraftServerClient-Setup-x64.exe
-          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MinecraftServerClientQt_is1'
-          if ($entry.'Inno Setup: App Path' -ne $dir -or $entry.DisplayVersion -ne $expectedVersion) {
-            throw 'Upgrade failed to reuse the existing installation'
-          }
-          if ((Get-Content (Join-Path $settings 'host.txt')) -ne 'upgrade-test-host' -or
-              (Get-Content (Join-Path $settings 'server.json')) -ne $profile -or
-              (Get-Content (Join-Path $settings 'quick-commands.json')) -ne '["list"]') {
-            throw 'User settings changed during upgrade'
-          }
-          $exe = Join-Path $dir 'MinecraftServerClientQt.exe'
-          $shell = New-Object -ComObject WScript.Shell
-          foreach ($place in @('Programs', 'DesktopDirectory')) {
-            $folder = [Environment]::GetFolderPath($place)
-            $links = @(Get-ChildItem -LiteralPath $folder -Filter 'Minecraft Server Client.lnk')
-            if ($links.Count -ne 1 -or $shell.CreateShortcut($links[0].FullName).TargetPath -ne $exe) {
-              throw "Unexpected Minecraft Server Client shortcuts in $place"
-            }
-          }
-          Run-Installer (Join-Path $dir 'unins000.exe')
       - uses: actions/upload-artifact@v4
         with:
           name: windows-setup-x64
-          path: dist/MinecraftServerClient-Setup-x64.exe
+          path: dist/ProjectZomboidServerClient-Setup-x64.exe
           if-no-files-found: error
 
   linux:
@@ -150,30 +105,30 @@ jobs:
             libxcb-xinput0 libxcb-randr0 libxcb-shape0 libxcb-xfixes0 libx11-xcb1 libfontconfig1 libdbus-1-3 xvfb xauth
       - run: |
           python -m pip install -r requirements-qt.txt PyInstaller==6.22.3
-          python -m unittest discover -s tests -p test_neoforge_tls.py
+          QT_QPA_PLATFORM=offscreen python -m unittest discover -s tests
           printf '%s\n' "${GITHUB_REF_NAME#v}" > mc_client/assets/version.txt
-          python -m PyInstaller --onedir --name MinecraftServerClientQt \
+          python -m PyInstaller --onedir --name ProjectZomboidServerClientQt \
             --add-data mc_client/assets:mc_client/assets client_qt.py
           mkdir package
-          cp -a dist/MinecraftServerClientQt package/client
+          cp -a dist/ProjectZomboidServerClientQt package/client
           cp packaging/install-linux.sh package/install.sh
           chmod +x package/install.sh
-          tar -czf MinecraftServerClient-Linux-x86_64.tar.gz -C package .
+          tar -czf ProjectZomboidServerClient-Linux-x86_64.tar.gz -C package .
       - name: Verify user installation and upgrade
         run: |
           export HOME=$(mktemp -d)
           unset XDG_DATA_HOME XDG_CONFIG_HOME
           bash package/install.sh
           export QT_QPA_PLATFORM=xcb
-          app="$HOME/.local/share/MinecraftServerClient/current/MinecraftServerClientQt"
+          app="$HOME/.local/share/ProjectZomboidServerClient/current/ProjectZomboidServerClientQt"
           export QT_DEBUG_PLUGINS=1
           code=0
           timeout 8s xvfb-run -a "$app" || code=$?
           test "$code" = 124
-          mkdir -p "$HOME/.config/MinecraftServerClient"
-          echo test-host > "$HOME/.config/MinecraftServerClient/host.txt"
+          mkdir -p "$HOME/.config/ProjectZomboidServerClient"
+          echo test-host > "$HOME/.config/ProjectZomboidServerClient/host.txt"
           bash package/install.sh
-          test "$(cat "$HOME/.config/MinecraftServerClient/host.txt")" = test-host
+          test "$(cat "$HOME/.config/ProjectZomboidServerClient/host.txt")" = test-host
           code=0
           timeout 8s xvfb-run -a "$app" --demo || code=$?
           test "$code" = 124
@@ -188,25 +143,25 @@ jobs:
             bash /package/install.sh
             export QT_DEBUG_PLUGINS=1 QT_QPA_PLATFORM=xcb
             code=0
-            timeout 8s xvfb-run -a "$HOME/.local/share/MinecraftServerClient/current/MinecraftServerClientQt" || code=$?
+            timeout 8s xvfb-run -a "$HOME/.local/share/ProjectZomboidServerClient/current/ProjectZomboidServerClientQt" || code=$?
             test "$code" = 124
           '
       - name: Build AppImage and Flatpak
         run: |
           sudo apt-get install -y flatpak desktop-file-utils squashfs-tools
-          QT_QPA_PLATFORM=offscreen python -c 'from PySide6.QtGui import QGuiApplication,QIcon; a=QGuiApplication([]); assert QIcon("mc_client/assets/app.ico").pixmap(128,128).save("io.github.Egorik27rum.MinecraftServerClient.png")'
+          QT_QPA_PLATFORM=offscreen python -c 'from PySide6.QtGui import QGuiApplication,QIcon; a=QGuiApplication([]); assert QIcon("mc_client/assets/app.ico").pixmap(128,128).save("io.github.Egorik27rum.ProjectZomboidServerClient.png")'
           bash packaging/build-linux-formats.sh
           code=0
-          APPIMAGE_EXTRACT_AND_RUN=1 timeout 15s xvfb-run -a ./MinecraftServerClient-x86_64.AppImage --demo || code=$?
+          APPIMAGE_EXTRACT_AND_RUN=1 timeout 15s xvfb-run -a ./ProjectZomboidServerClient-x86_64.AppImage --demo || code=$?
           test "$code" = 124
-          flatpak build-import-bundle flatpak-repo MinecraftServerClient-x86_64.flatpak
+          flatpak build-import-bundle flatpak-repo ProjectZomboidServerClient-x86_64.flatpak
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x86_64
           path: |
-            MinecraftServerClient-Linux-x86_64.tar.gz
-            MinecraftServerClient-x86_64.AppImage
-            MinecraftServerClient-x86_64.flatpak
+            ProjectZomboidServerClient-Linux-x86_64.tar.gz
+            ProjectZomboidServerClient-x86_64.AppImage
+            ProjectZomboidServerClient-x86_64.flatpak
           if-no-files-found: error
 
   publish:
@@ -226,13 +181,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          assets=(MinecraftServerClient-Setup-x64.exe MinecraftServerClient-Linux-x86_64.tar.gz
-                  MinecraftServerClient-x86_64.AppImage MinecraftServerClient-x86_64.flatpak)
-          if [[ "$GITHUB_REF_NAME" == 1.4.2 ]]; then
-            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
-              --repo "$GITHUB_REPOSITORY" --verify-tag \
-              --title "Minecraft Server Client $GITHUB_REF_NAME" \
-              --generate-notes --notes "Windows Setup, Linux AppImage and Flatpak for x86-64."
-          fi
+          assets=(ProjectZomboidServerClient-Setup-x64.exe ProjectZomboidServerClient-Linux-x86_64.tar.gz
+                  ProjectZomboidServerClient-x86_64.AppImage ProjectZomboidServerClient-x86_64.flatpak)
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Project Zomboid Server Client $GITHUB_REF_NAME" \
+            --generate-notes --notes "Windows Setup, Linux AppImage and Flatpak for x86-64."

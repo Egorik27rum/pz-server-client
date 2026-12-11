@@ -18,7 +18,7 @@ except ModuleNotFoundError as error:
 @unittest.skipIf(ServerFiles is None, "Install the Qt requirements to test SFTP")
 class ServerFilesTest(unittest.TestCase):
     def setUp(self):
-        self.target = "/home/mc-server/server.properties"
+        self.target = "/home/Zomboid/Server/servertest.ini"
         self.original = b"max-players=12\n"
         self.mode = stat.S_IFREG | 0o640
         self.client = MemorySftp(self.target, self.original, self.mode)
@@ -36,25 +36,25 @@ class ServerFilesTest(unittest.TestCase):
         self.client.change_during_upload = b"max-players=18\n"
 
         with self.assertRaises(VersionConflict) as raised:
-            self.files.save("server.properties", Snapshot(self.original, self.mode), b"max-players=16\n")
+            self.files.save("servertest.ini", Snapshot(self.original, self.mode), b"max-players=16\n")
 
         self.assertEqual(raised.exception.snapshot.data, b"max-players=18\n")
         self.assertEqual(self.client.contents, {self.target: b"max-players=18\n"})
 
     def test_save_uses_atomic_replace_and_preserves_mode(self):
-        saved = self.files.save("server.properties", Snapshot(self.original, self.mode), b"x=1\n")
+        saved = self.files.save("servertest.ini", Snapshot(self.original, self.mode), b"x=1\n")
 
         self.assertEqual(saved, Snapshot(b"x=1\n", self.mode))
         self.assertEqual(self.client.contents, {self.target: b"x=1\n"})
         self.assertEqual(self.client.modes[self.target], self.mode)
 
     def test_duplicate_refuses_to_replace_destination_and_cleans_staging(self):
-        target = "/home/mc-server/copy.txt"
-        self.files.duplicate("server.properties", "copy.txt")
+        target = "/home/Zomboid/Server/copy.txt"
+        self.files.duplicate("servertest.ini", "copy.txt")
         self.assertEqual(self.client.contents[target], self.original)
         self.client.contents[target] = b"keep me"
         with self.assertRaises(FileExistsError):
-            self.files.duplicate("server.properties", "copy.txt")
+            self.files.duplicate("servertest.ini", "copy.txt")
         self.assertEqual(self.client.contents, {self.target: self.original, target: b"keep me"})
 
     def test_download_and_delete_keeps_remote_if_installing_local_copy_fails(self):
@@ -62,10 +62,10 @@ class ServerFilesTest(unittest.TestCase):
             target = Path(folder) / "copy.txt"
             with patch("mc_client.sftp_files.os.replace", side_effect=PermissionError):
                 with self.assertRaises(PermissionError):
-                    self.files.download_and_delete("server.properties", target)
+                    self.files.download_and_delete("servertest.ini", target)
             self.assertEqual(self.client.contents[self.target], self.original)
             self.assertEqual(list(Path(folder).iterdir()), [])
-            self.files.download_and_delete("server.properties", target)
+            self.files.download_and_delete("servertest.ini", target)
             self.assertEqual(target.read_bytes(), self.original)
             self.assertNotIn(self.target, self.client.contents)
 
@@ -91,7 +91,7 @@ class MemorySftp:
         return "/home"
 
     def lstat(self, path):
-        if path == "/home/mc-server":
+        if path == "/home/Zomboid/Server":
             return SimpleNamespace(st_mode=stat.S_IFDIR | 0o700)
         if path not in self.contents:
             raise FileNotFoundError(path)
